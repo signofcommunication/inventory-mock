@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistem Informasi Inventaris</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/tailwindcss@3.3.0/dist/tailwind.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+          darkMode: 'class',
+          theme: {
+              extend: {
+                colors: {
+                  'primary': '#3B82F6',
+                  'primary-dark': '#1E40AF',
+                  'secondary': '#10B981',
+                  'accent': '#F59E0B',
+                }
+              },
+          },
+      }
+    </script>
+    <style>
+      * {
+        scrollbar-width: thin;
+        scrollbar-color: #4B5563 #1F2937;
+      }
+
+      *::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+
+      *::-webkit-scrollbar-track {
+        background: #1F2937;
+      }
+
+      *::-webkit-scrollbar-thumb {
+        background: #4B5563;
+        border-radius: 3px;
+      }
+
+      *::-webkit-scrollbar-thumb:hover {
+        background: #6B7280;
+      }
+
+      .sidebar-link {
+        transition: all 0.3s ease;
+        position: relative;
+        padding-left: 1rem;
+      }
+
+      .sidebar-link:before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: #3B82F6;
+        transform: scaleY(0);
+        transition: transform 0.3s ease;
+      }
+
+      .sidebar-link:hover {
+        background-color: rgba(59, 130, 246, 0.1);
+        padding-left: 1.5rem;
+      }
+
+      .sidebar-link.active {
+        background-color: rgba(59, 130, 246, 0.2);
+        color: #60A5FA;
+      }
+
+      .sidebar-link.active:before {
+        transform: scaleY(1);
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #3B82F6 0%, #1E40AF 100%);
+        transition: all 0.3s ease;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+      }
+
+      .btn-secondary {
+        background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+        transition: all 0.3s ease;
+      }
+
+      .btn-secondary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+      }
+
+      .card {
+        background: linear-gradient(135deg, #1F2937 0%, #111827 100%);
+        border: 1px solid rgba(75, 85, 99, 0.3);
+        transition: all 0.3s ease;
+      }
+
+      .card:hover {
+        border-color: rgba(59, 130, 246, 0.5);
+        transform: translateY(-4px);
+        box-shadow: 0 20px 40px rgba(59, 130, 246, 0.1);
+      }
+
+      .stat-card {
+        background: linear-gradient(135deg, #1F2937 0%, #111827 100%);
+        border-left: 4px solid #3B82F6;
+        transition: all 0.3s ease;
+      }
+
+      .stat-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(59, 130, 246, 0.2);
+        border-left-color: #60A5FA;
+      }
+
+      .table-row {
+        transition: all 0.2s ease;
+        border-bottom: 1px solid rgba(75, 85, 99, 0.2);
+      }
+
+      .table-row:hover {
+        background-color: rgba(59, 130, 246, 0.05);
+      }
+
+      .form-input {
+        background: rgba(31, 41, 55, 0.8);
+        border: 1px solid rgba(75, 85, 99, 0.3);
+        transition: all 0.3s ease;
+      }
+
+      .form-input:focus {
+        background: rgba(31, 41, 55, 1);
+        border-color: #3B82F6;
+        box-shadow: 0 0 10px rgba(59, 130, 246, 0.2);
+      }
+
+      .modal-animate {
+        animation: modalSlideIn 0.3s ease;
+      }
+
+      @keyframes modalSlideIn {
+        from {
+          opacity: 0;
+          transform: scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.875rem;
+        font-weight: 600;
+      }
+
+      .badge-success {
+        background: rgba(16, 185, 129, 0.2);
+        color: #6EE7B7;
+      }
+
+      .badge-warning {
+        background: rgba(245, 158, 11, 0.2);
+        color: #FCD34D;
+      }
+
+      .badge-danger {
+        background: rgba(239, 68, 68, 0.2);
+        color: #FCA5A5;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-950 text-gray-100">
+    <div id="app">
+      <!-- Sidebar -->
+      <div
+        id="sidebar"
+        class="fixed inset-y-0 left-0 z-50 w-64 bg-gray-900 transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out border-r border-gray-800"
+      >
+        <!-- Logo -->
+        <div
+          class="flex items-center justify-center h-20 bg-gradient-to-r from-blue-600 to-blue-800 border-b border-blue-700"
+        >
+          <div class="text-center">
+            <i class="fas fa-boxes text-2xl text-white mb-2"></i>
+            <h1 class="text-lg font-bold text-white">Inventaris</h1>
+          </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="mt-8 space-y-2 px-3 pb-24">
+          <a
+            href="#"
+            class="sidebar-link flex items-center py-3 px-4 text-gray-300 rounded-lg"
+            data-page="dashboard"
+          >
+            <i class="fas fa-chart-line w-5 mr-3"></i>
+            <span>Dashboard</span>
+          </a>
+          <a
+            href="#"
+            class="sidebar-link flex items-center py-3 px-4 text-gray-300 rounded-lg"
+            data-page="barang"
+          >
+            <i class="fas fa-cube w-5 mr-3"></i>
+            <span>Data Barang</span>
+          </a>
+          <a
+            href="#"
+            class="sidebar-link flex items-center py-3 px-4 text-gray-300 rounded-lg"
+            data-page="supplier"
+          >
+            <i class="fas fa-truck w-5 mr-3"></i>
+            <span>Data Supplier</span>
+          </a>
+          <a
+            href="#"
+            class="sidebar-link flex items-center py-3 px-4 text-gray-300 rounded-lg"
+            data-page="peminjaman"
+          >
+            <i class="fas fa-hand-holding-box w-5 mr-3"></i>
+            <span>Peminjaman</span>
+          </a>
+
+          <div class="my-4 border-t border-gray-700"></div>
+
+          <a
+            href="#"
+            class="sidebar-link flex items-center py-3 px-4 text-gray-300 rounded-lg"
+            data-page="barang-masuk"
+          >
+            <i class="fas fa-arrow-down w-5 mr-3 text-green-400"></i>
+            <span>Barang Masuk</span>
+          </a>
+          <a
+            href="#"
+            class="sidebar-link flex items-center py-3 px-4 text-gray-300 rounded-lg"
+            data-page="barang-keluar"
+          >
+            <i class="fas fa-arrow-up w-5 mr-3 text-red-400"></i>
+            <span>Barang Keluar</span>
+          </a>
+
+          <div class="my-4 border-t border-gray-700"></div>
+
+          <a
+            href="#"
+            class="sidebar-link flex items-center py-3 px-4 text-gray-300 rounded-lg"
+            data-page="laporan"
+          >
+            <i class="fas fa-file-pdf w-5 mr-3"></i>
+            <span>Laporan</span>
+          </a>
+          <a
+            href="#"
+            class="sidebar-link flex items-center py-3 px-4 text-gray-300 rounded-lg"
+            data-page="ganti-password"
+          >
+            <i class="fas fa-lock w-5 mr-3"></i>
+            <span>Ganti Password</span>
+          </a>
+        </nav>
+
+        <!-- Logout Button -->
+        <div
+          class="absolute bottom-0 left-0 right-0 border-t border-gray-700 p-4 bg-gray-900"
+        >
+          <button
+            id="logout-link"
+            class="w-full flex items-center justify-center py-2 px-4 text-gray-300 rounded-lg hover:bg-red-600 hover:text-white transition-colors"
+          >
+            <i class="fas fa-sign-out-alt mr-2"></i>
+            <span>Logout</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="md:ml-64">
+        <!-- Header -->
+        <div class="bg-gray-900 border-b border-gray-800 sticky top-0 z-40">
+          <div class="flex items-center justify-between p-4">
+            <!-- Mobile Menu Toggle -->
+            <button
+              id="sidebar-toggle"
+              class="md:hidden text-gray-300 hover:text-white transition-colors"
+            >
+              <i class="fas fa-bars text-2xl"></i>
+            </button>
+
+            <!-- Header Title -->
+            <div class="flex-1 ml-4">
+              <h2 class="text-xl font-bold text-white">
+                Sistem Informasi Inventaris
+              </h2>
+            </div>
+
+            <!-- User Section -->
+            <div class="flex items-center space-x-4">
+              <div class="text-right">
+                <p class="text-sm text-gray-400">Pengguna</p>
+                <p id="user-name" class="text-white font-semibold">Admin</p>
+              </div>
+              <div
+                class="w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center"
+              >
+                <i class="fas fa-user text-white"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Content -->
+        <div class="p-4 md:p-8 min-h-screen bg-gray-950">
+          <div id="content"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div
+      id="login-modal"
+      class="fixed inset-0 bg-black bg-opacity-70 backdrop-blur-sm flex items-center justify-center hidden z-50"
+    >
+      <div
+        class="bg-gray-900 p-8 rounded-2xl w-96 modal-animate border border-gray-800"
+      >
+        <div class="text-center mb-8">
+          <div
+            class="w-16 h-16 bg-gradient-to-r from-blue-600 to-blue-800 rounded-full flex items-center justify-center mx-auto mb-4"
+          >
+            <i class="fas fa-boxes text-2xl text-white"></i>
+          </div>
+          <h2 class="text-2xl font-bold text-white">Sistem Inventaris</h2>
+          <p class="text-gray-400 text-sm mt-2">Manajemen Inventaris Modern</p>
+        </div>
+
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label class="block text-sm font-semibold text-gray-300 mb-2"
+              >Username</label
+            >
+            <div class="relative">
+              <i class="fas fa-user absolute left-3 top-3 text-gray-500"></i>
+              <input
+                type="text"
+                id="username"
+                class="w-full pl-10 pr-4 py-2 form-input rounded-lg outline-none"
+                placeholder="Masukkan username"
+                required
+              />
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-gray-300 mb-2"
+              >Password</label
+            >
+            <div class="relative">
+              <i class="fas fa-lock absolute left-3 top-3 text-gray-500"></i>
+              <input
+                type="password"
+                id="password"
+                class="w-full pl-10 pr-4 py-2 form-input rounded-lg outline-none"
+                placeholder="Masukkan password"
+                required
+              />
+            </div>
+          </div>
+          <button
+            type="submit"
+            class="w-full btn-primary text-white py-2 rounded-lg font-semibold mt-6"
+          >
+            <i class="fas fa-sign-in-alt mr-2"></i>
+            Masuk
+          </button>
+        </form>
+
+        <p class="text-center text-gray-400 text-xs mt-6">
+          Demo: admin / admin
+        </p>
+      </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
